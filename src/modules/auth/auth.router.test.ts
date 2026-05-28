@@ -53,7 +53,7 @@ describe("POST /auth/register", () => {
       .send({ email: "dup@example.com", password: "pass456", name: "User 2" });
 
     expect(res.status).toBe(409);
-    expect(res.body).toMatchObject({ error: "Email already in use" });
+    expect(res.body).toMatchObject({ error: "El email ya está en uso" });
   });
 
   it("devuelve 409 aunque el duplicado use distinta capitalización", async () => {
@@ -76,7 +76,7 @@ describe("POST /auth/register", () => {
       .send({ password: "pass123", name: "Alice" });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "A valid email is required" });
+    expect(res.body).toMatchObject({ error: "Se requiere un email válido" });
   });
 
   it("devuelve 422 si el email tiene formato inválido", async () => {
@@ -86,7 +86,7 @@ describe("POST /auth/register", () => {
       .send({ email: "no-es-un-email", password: "pass123", name: "Alice" });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "A valid email is required" });
+    expect(res.body).toMatchObject({ error: "Se requiere un email válido" });
   });
 
   it("devuelve 422 si el password es demasiado corto", async () => {
@@ -96,7 +96,7 @@ describe("POST /auth/register", () => {
       .send({ email: "alice@example.com", password: "abc", name: "Alice" });
 
     expect(res.status).toBe(422);
-    expect(res.body.error).toMatch(/at least \d+ characters/);
+    expect(res.body.error).toMatch(/al menos \d+ caracteres/);
   });
 
   it("devuelve 422 si falta el nombre", async () => {
@@ -106,7 +106,7 @@ describe("POST /auth/register", () => {
       .send({ email: "alice@example.com", password: "pass123" });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "name is required" });
+    expect(res.body).toMatchObject({ error: "El nombre es requerido" });
   });
 
   it("devuelve 422 si el nombre es solo espacios en blanco", async () => {
@@ -116,7 +116,7 @@ describe("POST /auth/register", () => {
       .send({ email: "alice@example.com", password: "pass123", name: "   " });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "name is required" });
+    expect(res.body).toMatchObject({ error: "El nombre es requerido" });
   });
 });
 
@@ -155,7 +155,7 @@ describe("POST /auth/login", () => {
       .send({ email: "carol@example.com", password: "wrong" });
 
     expect(res.status).toBe(401);
-    expect(res.body).toMatchObject({ error: "Invalid credentials" });
+    expect(res.body).toMatchObject({ error: "Credenciales inválidas" });
   });
 
   it("devuelve 401 con email inexistente", async () => {
@@ -165,7 +165,7 @@ describe("POST /auth/login", () => {
       .send({ email: "nobody@example.com", password: "pass123" });
 
     expect(res.status).toBe(401);
-    expect(res.body).toMatchObject({ error: "Invalid credentials" });
+    expect(res.body).toMatchObject({ error: "Credenciales inválidas" });
   });
 
   it("login con email en mayúsculas funciona y devuelve email normalizado", async () => {
@@ -189,7 +189,7 @@ describe("POST /auth/login", () => {
       .send({ password: "pass123" });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "A valid email is required" });
+    expect(res.body).toMatchObject({ error: "Se requiere un email válido" });
   });
 
   it("devuelve 422 si el email tiene formato inválido", async () => {
@@ -199,7 +199,7 @@ describe("POST /auth/login", () => {
       .send({ email: "malformed", password: "pass123" });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "A valid email is required" });
+    expect(res.body).toMatchObject({ error: "Se requiere un email válido" });
   });
 
   it("devuelve 422 si falta el password", async () => {
@@ -209,6 +209,6 @@ describe("POST /auth/login", () => {
       .send({ email: "eve@example.com" });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "password is required" });
+    expect(res.body).toMatchObject({ error: "La contraseña es requerida" });
   });
 });

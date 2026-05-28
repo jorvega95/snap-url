@@ -45,7 +45,7 @@ describe("AuthService.register", () => {
 
     await expect(
       service.register("dup@example.com", "other", "User 2")
-    ).rejects.toMatchObject({ statusCode: 409, message: "Email already in use" });
+    ).rejects.toMatchObject({ statusCode: 409, message: "El email ya está en uso" });
   });
 
   it("email duplicado es insensible a mayúsculas", async () => {
@@ -77,7 +77,7 @@ describe("AuthService.login", () => {
 
     await expect(
       service.login("carol@example.com", "wrong")
-    ).rejects.toMatchObject({ statusCode: 401, message: "Invalid credentials" });
+    ).rejects.toMatchObject({ statusCode: 401, message: "Credenciales inválidas" });
   });
 
   it("login con email inexistente lanza HttpError 401", async () => {
@@ -85,7 +85,7 @@ describe("AuthService.login", () => {
 
     await expect(
       service.login("nobody@example.com", "pass")
-    ).rejects.toMatchObject({ statusCode: 401, message: "Invalid credentials" });
+    ).rejects.toMatchObject({ statusCode: 401, message: "Credenciales inválidas" });
   });
 
   it("login con email en mayúsculas funciona igual que en minúsculas", async () => {

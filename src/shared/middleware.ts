@@ -26,7 +26,7 @@ export function requireAuth(jwtSecret: string) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const header = req.headers["authorization"];
     if (!header?.startsWith("Bearer ")) {
-      next(new HttpError(401, "Authentication required"));
+      next(new HttpError(401, "Se requiere autenticación"));
       return;
     }
     const token = header.slice(7);
@@ -38,13 +38,13 @@ export function requireAuth(jwtSecret: string) {
       req.user = { id: Number(payload.sub), email: payload.email };
       next();
     } catch {
-      next(new HttpError(401, "Invalid or expired token"));
+      next(new HttpError(401, "Token inválido o expirado"));
     }
   };
 }
 
 export function notFoundHandler(_req: Request, res: Response): void {
-  res.status(404).json({ error: "Not found" });
+  res.status(404).json({ error: "No encontrado" });
 }
 
 export function errorHandler(
@@ -61,7 +61,7 @@ export function errorHandler(
 
   const isDev = process.env["NODE_ENV"] !== "production";
   const message =
-    isDev && err instanceof Error ? err.message : "Internal server error";
+    isDev && err instanceof Error ? err.message : "Error interno del servidor";
   console.error(err);
   res.status(500).json({ error: message });
 }

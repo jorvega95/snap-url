@@ -28,7 +28,7 @@ export class AuthService {
       user = this.repo.create(normalizedEmail, passwordHash, name);
     } catch (err) {
       if (err instanceof Error && err.message.includes("UNIQUE")) {
-        throw new HttpError(409, "Email already in use");
+        throw new HttpError(409, "El email ya está en uso");
       }
       throw err;
     }
@@ -41,10 +41,10 @@ export class AuthService {
     const user = this.repo.findByEmail(normalizedEmail);
 
     // Mensaje genérico para no revelar qué campo falló
-    if (!user) throw new HttpError(401, "Invalid credentials");
+    if (!user) throw new HttpError(401, "Credenciales inválidas");
 
     const valid = await bcrypt.compare(password, user.password_hash);
-    if (!valid) throw new HttpError(401, "Invalid credentials");
+    if (!valid) throw new HttpError(401, "Credenciales inválidas");
 
     return { token: this.signToken(user), user: this.publicUser(user) };
   }

@@ -19,7 +19,7 @@ describe("notFoundHandler", () => {
     const app = buildApp(express.Router());
     const res = await request(app).get("/ruta-inexistente");
     expect(res.status).toBe(404);
-    expect(res.body).toMatchObject({ error: "Not found" });
+    expect(res.body).toMatchObject({ error: "No encontrado" });
   });
 });
 
@@ -57,7 +57,7 @@ describe("errorHandler", () => {
       const app = buildApp(router);
       const res = await request(app).get("/crash-prod");
       expect(res.status).toBe(500);
-      expect(res.body).toMatchObject({ error: "Internal server error" });
+      expect(res.body).toMatchObject({ error: "Error interno del servidor" });
       expect(res.body.error).not.toBe("información sensible interna");
     } finally {
       process.env["NODE_ENV"] = original;
@@ -103,7 +103,7 @@ describe("requireAuth", () => {
     const res = await request(buildProtectedApp()).get("/protected");
 
     expect(res.status).toBe(401);
-    expect(res.body).toMatchObject({ error: "Authentication required" });
+    expect(res.body).toMatchObject({ error: "Se requiere autenticación" });
   });
 
   it("request con esquema no Bearer devuelve 401", async () => {
@@ -112,7 +112,7 @@ describe("requireAuth", () => {
       .set("Authorization", "Basic dXNlcjpwYXNz");
 
     expect(res.status).toBe(401);
-    expect(res.body).toMatchObject({ error: "Authentication required" });
+    expect(res.body).toMatchObject({ error: "Se requiere autenticación" });
   });
 
   it("request con token malformado devuelve 401", async () => {
@@ -121,7 +121,7 @@ describe("requireAuth", () => {
       .set("Authorization", "Bearer esto.no.es.un.jwt");
 
     expect(res.status).toBe(401);
-    expect(res.body).toMatchObject({ error: "Invalid or expired token" });
+    expect(res.body).toMatchObject({ error: "Token inválido o expirado" });
   });
 
   it("request con token expirado devuelve 401", async () => {
@@ -135,7 +135,7 @@ describe("requireAuth", () => {
       .set("Authorization", `Bearer ${expired}`);
 
     expect(res.status).toBe(401);
-    expect(res.body).toMatchObject({ error: "Invalid or expired token" });
+    expect(res.body).toMatchObject({ error: "Token inválido o expirado" });
   });
 
   it("request con token firmado con secreto distinto devuelve 401", async () => {
@@ -145,6 +145,6 @@ describe("requireAuth", () => {
       .set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(401);
-    expect(res.body).toMatchObject({ error: "Invalid or expired token" });
+    expect(res.body).toMatchObject({ error: "Token inválido o expirado" });
   });
 });

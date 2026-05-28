@@ -67,7 +67,7 @@ describe("POST /urls", () => {
       .send({});
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "url is required" });
+    expect(res.body).toMatchObject({ error: "La URL es requerida" });
   });
 
   it("devuelve 422 si la URL no tiene formato válido", async () => {
@@ -80,7 +80,7 @@ describe("POST /urls", () => {
       .send({ url: "no-es-una-url" });
 
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "url must be a valid URL" });
+    expect(res.body).toMatchObject({ error: "La URL debe ser una dirección válida" });
   });
 
   it("cada creación genera un código distinto", async () => {
@@ -177,7 +177,7 @@ describe("DELETE /urls/:id", () => {
       .set("Authorization", `Bearer ${otherToken}`);
 
     expect(res.status).toBe(403);
-    expect(res.body).toMatchObject({ error: "Forbidden" });
+    expect(res.body).toMatchObject({ error: "Acceso denegado" });
   });
 });
 
@@ -207,7 +207,7 @@ describe("GET /:code", () => {
     const res = await request(app).get("/xxxxxx").redirects(0);
 
     expect(res.status).toBe(404);
-    expect(res.body).toMatchObject({ error: "URL not found" });
+    expect(res.body).toMatchObject({ error: "URL no encontrada" });
   });
 });
 
@@ -348,5 +348,156 @@ describe("GET /urls", () => {
     expect(item.original_url).toBe("https://check.example.com");
     expect(typeof item.user_id).toBe("number");
     expect(typeof item.created_at).toBe("string");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// POST /urls — alias opcional
+// ---------------------------------------------------------------------------
+
+describe("POST /urls — alias opcional", () => {
+  it("usa el alias como código cuando se proporciona", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    const res = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com", alias: "mi-link" });
+
+    expect(res.status).toBe(201);
+    expect(res.body.code).toBe("mi-link");
+  });
+
+  it("el alias queda accesible como código de redirección", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://destino.example.com", alias: "mi-alias" });
+
+    const res = await request(app).get("/mi-alias").redirects(0);
+    expect(res.status).toBe(301);
+    expect(res.headers["location"]).toBe("https://destino.example.com");
+  });
+
+  it("genera código aleatorio cuando no se proporciona alias", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    const res = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com" });
+
+    expect(res.status).toBe(201);
+    expect(typeof res.body.code).toBe("string");
+    expect(res.body.code.length).toBeGreaterThan(0);
+  });
+
+  it("genera código aleatorio cuando alias es string vacío", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    const res = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com", alias: "" });
+
+    expect(res.status).toBe(201);
+    expect(res.body.code).not.toBe("");
+  });
+
+  it("devuelve 409 si el alias ya está en uso", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com/first", alias: "duplicado" });
+
+    const res = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com/second", alias: "duplicado" });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ error: "El alias ya está en uso" });
+  });
+
+  it("devuelve 422 si el alias contiene caracteres inválidos", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    const res = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com", alias: "alias inválido!" });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error).toMatch(/letras, números y guiones/);
+  });
+
+  it("devuelve 422 si el alias es demasiado corto (< 3 caracteres)", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    const res = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com", alias: "ab" });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error).toMatch(/3 y 20/);
+  });
+
+  it("devuelve 422 si el alias es demasiado largo (> 20 caracteres)", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    const res = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://example.com", alias: "a".repeat(21) });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error).toMatch(/3 y 20/);
+  });
+
+  it("devuelve 422 si el alias es una palabra reservada", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    for (const reserved of ["dashboard", "urls", "health", "login", "register"]) {
+      const res = await request(app)
+        .post("/urls")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ url: "https://example.com", alias: reserved });
+
+      expect(res.status).toBe(422);
+      expect(res.body.error).toMatch(/reservado/);
+    }
+  });
+
+  it("acepta alias de exactamente 3 y 20 caracteres (bordes válidos)", async () => {
+    const app = buildTestApp();
+    const token = await getAuthToken(app);
+
+    const r1 = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://a.example.com", alias: "abc" });
+    expect(r1.status).toBe(201);
+    expect(r1.body.code).toBe("abc");
+
+    const r2 = await request(app)
+      .post("/urls")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ url: "https://b.example.com", alias: "a".repeat(20) });
+    expect(r2.status).toBe(201);
+    expect(r2.body.code).toBe("a".repeat(20));
   });
 });

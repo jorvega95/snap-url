@@ -1,4 +1,5 @@
 import express from "express";
+import path from "path";
 import Database from "better-sqlite3";
 import { healthRouter } from "./modules/health/health.router.js";
 import { createUrlsRouter } from "./modules/urls/urls.router.js";
@@ -13,6 +14,7 @@ export function createApp(
   const app = express();
 
   app.use(express.json());
+  app.use(express.static(path.join(process.cwd(), "client/dist")));
 
   app.use(healthRouter);
   app.use(createUrlsRouter(db, jwtSecret));

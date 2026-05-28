@@ -9,8 +9,8 @@ export class HttpError extends Error {
 }
 
 export class NotFoundError extends HttpError {
-  constructor(resource = "Resource") {
-    super(404, `${resource} not found`);
+  constructor(resource = "Recurso") {
+    super(404, `${resource} no encontrada`);
     this.name = "NotFoundError";
   }
 }
